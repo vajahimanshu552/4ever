@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4ever Cafe | Food & Ordering System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+
+  <!-- LOGIN OVERLAY (CUSTOMER LOGIN & STAFF LOGIN) -->
+  <div id="loginModal" class="modal-overlay flex">
+    <div class="login-card">
+      <div class="brand-logo text-center">
+        <i class="fa-solid fa-mug-hot icon-gold"></i>
+        <h2>4ever Cafe</h2>
+        <p class="subtitle">Select Customer Login or Staff Login to continue</p>
+      </div>
+
+      <div class="role-switcher flex">
+        <button id="roleCustBtn" type="button" class="role-btn active" onclick="switchRole('customer')">
+          <i class="fa-solid fa-user"></i> Customer Login
+        </button>
+        <button id="roleStaffBtn" type="button" class="role-btn" onclick="switchRole('staff')">
+          <i class="fa-solid fa-user-shield"></i> Staff Login
+        </button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label id="loginRoleTitle"><i class="fa-solid fa-user"></i> Customer Details</label>
+          <label><i class="fa-solid fa-signature"></i> Full Name</label>
+          <input type="text" id="loginName" placeholder="Enter your name" required>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-phone"></i> Phone Number</label>
+          <input type="tel" id="loginPhone" placeholder="Enter 10-digit mobile number" pattern="[0-9]{10}" required>
+        </div>
+        <div id="staffPassGroup" class="form-group hidden">
+          <label><i class="fa-solid fa-key"></i> Staff Passcode (Default: 1234)</label>
+          <input type="password" id="loginPass" placeholder="Enter staff passcode">
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary full-width">
+          Customer Login & Enter Cafe <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN CAFE APP -->
+  <div id="appContainer" class="app-container hidden">
+    <header class="navbar flex">
+      <div class="nav-brand flex" onclick="navigateTo('home')" style="cursor: pointer;">
+        <i class="fa-solid fa-mug-hot icon-gold"></i>
+        <span>4ever Cafe</span>
+      </div>
+
+      <nav class="nav-menu flex">
+        <button type="button" data-page="home" class="nav-link active" onclick="navigateTo('home')"><i class="fa-solid fa-house"></i> Home</button>
+        <button type="button" data-page="menu" class="nav-link" onclick="navigateTo('menu')"><i class="fa-solid fa-utensils"></i> Menu</button>
+        <button type="button" data-page="tables" class="nav-link" onclick="navigateTo('tables')"><i class="fa-solid fa-chair"></i> Book Table</button>
+        <button id="adminNavBtn" type="button" data-page="admin" class="nav-link hidden" onclick="navigateTo('admin')"><i class="fa-solid fa-plus-circle"></i> Add Item</button>
+        <button type="button" data-page="checkout" class="nav-link" onclick="navigateTo('checkout')"><i class="fa-solid fa-receipt"></i> Bill & Pay</button>
+        <button type="button" data-page="about" class="nav-link" onclick="navigateTo('about')"><i class="fa-solid fa-circle-info"></i> About</button>
+        <button type="button" data-page="contact" class="nav-link" onclick="navigateTo('contact')"><i class="fa-solid fa-location-dot"></i> Location</button>
+      </nav>
+
+      <div class="nav-actions flex">
+        <div class="user-badge">
+          <i class="fa-solid fa-user-circle"></i>
+          <span id="displayUserName">User</span>
+          (<span id="displayUserRole">Customer</span>)
+        </div>
+        <button type="button" class="cart-trigger" title="Open Bill & Cart" onclick="navigateTo('checkout')">
+          <i class="fa-solid fa-bag-shopping"></i>
+          <span id="cartBadge" class="badge">0</span>
+        </button>
+        <button type="button" class="btn btn-outline-sm" title="Logout" onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. HOME WITH BACKGROUND BANNER -->
+      <section id="pageHome" class="page-section active">
+        <div class="hero-banner flex">
+          <div class="hero-text">
+            <span class="tag">4ever Cafe • AV Road, Anand</span>
+            <h1>Fresh Coffee & Memorable Moments</h1>
+            <p>Experience hand-crafted artisan teas, freshly roasted coffee, crispy snacks, pizzas, pastas, and rich desserts in a warm ambiance.</p>
+            <div class="hero-btns flex">
+              <button type="button" class="btn btn-primary" onclick="navigateTo('menu')">Explore Menu (25+ Items)</button>
+              <button type="button" class="btn btn-secondary" onclick="navigateTo('tables')">Book a Table</button>
+              <button type="button" class="btn btn-secondary" onclick="navigateTo('checkout')">View Bill</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-options-bar flex">
+          <button type="button" class="quick-opt-btn" onclick="navigateTo('menu')"><i class="fa-solid fa-mug-hot"></i> Tea & Coffee</button>
+          <button type="button" class="quick-opt-btn" onclick="navigateTo('menu')"><i class="fa-solid fa-burger"></i> Snacks & Food</button>
+          <button type="button" class="quick-opt-btn" onclick="navigateTo('tables')"><i class="fa-solid fa-chair"></i> Table Booking</button>
+          <button type="button" class="quick-opt-btn" onclick="navigateTo('checkout')"><i class="fa-solid fa-wallet"></i> Cash / UPI / Card</button>
+          <button type="button" class="quick-opt-btn" onclick="navigateTo('about')"><i class="fa-solid fa-store"></i> About Cafe</button>
+          <button type="button" class="quick-opt-btn" onclick="navigateTo('contact')"><i class="fa-solid fa-map-location-dot"></i> Location & Social</button>
+        </div>
+
+        <div class="features-grid grid">
+          <div class="feature-card">
+            <i class="fa-solid fa-mug-saucer icon-gold"></i>
+            <h3>Premium Brews</h3>
+            <p>Organic chai teas and espresso selections made with freshly roasted beans.</p>
+          </div>
+          <div class="feature-card">
+            <i class="fa-solid fa-bolt icon-gold"></i>
+            <h3>Fast Service</h3>
+            <p>Instant quantity selection, table assignment, and seamless payment methods.</p>
+          </div>
+          <div class="feature-card">
+            <i class="fa-solid fa-couch icon-gold"></i>
+            <h3>Cozy Environment</h3>
+            <p>Ideal spot on AV Road, Anand for friends, students, and family.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MENU -->
+      <section id="pageMenu" class="page-section">
+        <div class="section-header flex">
+          <div>
+            <h2>Our Complete Menu</h2>
+            <p>Browse through 25+ items starting from Tea to Food & Desserts. Select quantity directly.</p>
+            <div class="search-box" style="margin-top: 12px; width: 100%; max-width: 340px;">
+              <input type="text" id="menuSearchInput" placeholder="Search 25+ items (e.g. Chai, Pizza)..." oninput="handleMenuSearch(this.value)">
+            </div>
+          </div>
+          <div class="filter-pills flex">
+            <button type="button" class="pill active" onclick="filterCategory('all', this)">All</button>
+            <button type="button" class="pill" onclick="filterCategory('Tea', this)">Tea</button>
+            <button type="button" class="pill" onclick="filterCategory('Coffee', this)">Coffee</button>
+            <button type="button" class="pill" onclick="filterCategory('Snacks', this)">Snacks</button>
+            <button type="button" class="pill" onclick="filterCategory('Food', this)">Food</button>
+            <button type="button" class="pill" onclick="filterCategory('Dessert', this)">Desserts</button>
+          </div>
+        </div>
+        <div id="menuGrid" class="menu-grid grid"></div>
+      </section>
+
+      <!-- 3. TABLES -->
+      <section id="pageTables" class="page-section">
+        <div class="section-header text-center">
+          <h2>Select Your Table</h2>
+          <p>Choose a table number for dine-in. Your selected table will appear on your bill and receipt.</p>
+        </div>
+        <div id="tableGrid" class="tables-grid grid"></div>
+      </section>
+
+      <!-- 4. ADD ITEM (STAFF) -->
+      <section id="pageAdmin" class="page-section">
+        <div class="admin-card">
+          <h2><i class="fa-solid fa-plus-circle"></i> Add New Item to Menu</h2>
+          <p class="subtitle">Expand 4ever Cafe menu with new food or beverage additions.</p>
+          <form onsubmit="handleAddNewItem(event)">
+            <div class="form-group">
+              <label>Item Name</label>
+              <input type="text" id="newItemName" placeholder="e.g. Special Rose Tea" required>
+            </div>
+            <div class="form-row flex">
+              <div class="form-group">
+                <label>Category</label>
+                <select id="newItemCategory" required>
+                  <option value="Tea">Tea</option>
+                  <option value="Coffee">Coffee</option>
+                  <option value="Snacks">Snacks</option>
+                  <option value="Food">Food</option>
+                  <option value="Dessert">Dessert</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Price (₹)</label>
+                <input type="number" id="newItemPrice" placeholder="e.g. 60" min="5" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Image File Name (in images/ folder)</label>
+              <input type="text" id="newItemImage" placeholder="e.g. rose-tea.jpg (optional)">
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" id="newItemDesc" placeholder="Brief description of taste & ingredients" required>
+            </div>
+            <button type="submit" class="btn btn-primary full-width">Add Item to Menu</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 5. CHECKOUT / BILL -->
+      <section id="pageCheckout" class="page-section">
+        <h2>Your Bill & Checkout</h2>
+        <div class="checkout-layout grid">
+          <div class="cart-details-card">
+            <h3>Selected Items</h3>
+            <div id="cartItemsList" class="cart-items-list"></div>
+            <div class="selected-table-bar flex" style="margin-top: 16px;">
+              <span><i class="fa-solid fa-chair icon-gold"></i> Bill For Table:</span>
+              <strong id="cartSelectedTableText">Table #1</strong>
+              <button type="button" class="btn-text-gold" onclick="navigateTo('tables')">Change Table</button>
+            </div>
+          </div>
+
+          <div class="payment-card">
+            <h3>Payment Method</h3>
+            <div class="payment-options grid">
+              <label class="pay-option flex">
+                <input type="radio" name="payMethod" value="Cash" checked onclick="toggleUpiSubOptions(false)">
+                <span><i class="fa-solid fa-money-bill-wave"></i> Cash</span>
+              </label>
+              <label class="pay-option flex">
+                <input type="radio" name="payMethod" value="Card" onclick="toggleUpiSubOptions(false)">
+                <span><i class="fa-solid fa-credit-card"></i> Card</span>
+              </label>
+              <label class="pay-option flex">
+                <input type="radio" name="payMethod" value="UPI" onclick="toggleUpiSubOptions(true)">
+                <span><i class="fa-solid fa-mobile-screen-button"></i> UPI</span>
+              </label>
+            </div>
+
+            <div id="upiAppsSection" class="upi-sub-section hidden">
+              <label class="block-label">Select UPI App:</label>
+              <div class="upi-apps-grid grid">
+                <label class="upi-app-box flex">
+                  <input type="radio" name="upiApp" value="Google Pay (GPay)" checked>
+                  <span>Google Pay</span>
+                </label>
+                <label class="upi-app-box flex">
+                  <input type="radio" name="upiApp" value="PhonePe">
+                  <span>PhonePe</span>
+                </label>
+                <label class="upi-app-box flex">
+                  <input type="radio" name="upiApp" value="Other UPI">
+                  <span>Other UPI</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="bill-summary">
+              <div class="summary-row flex"><span>Bill Table:</span><span id="summaryTableName">Table #1</span></div>
+              <div class="summary-row flex"><span>Subtotal:</span><span id="summarySubtotal">₹0</span></div>
+              <div class="summary-row flex"><span>GST (5%):</span><span id="summaryGst">₹0</span></div>
+              <hr style="border-color: var(--border-color); margin: 8px 0;">
+              <div class="summary-row flex total-row"><span>Total Payable:</span><span id="summaryGrandTotal">₹0</span></div>
+            </div>
+
+            <button type="button" class="btn btn-primary full-width" onclick="processOrderPayment()">
+              Pay & Complete Order <i class="fa-solid fa-check-circle"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. PAYMENT SUCCESS -->
+      <section id="pageSuccess" class="page-section">
+        <div class="success-card text-center">
+          <div class="success-icon flex"><i class="fa-solid fa-check"></i></div>
+          <h2>Payment Successful!</h2>
+          <p class="subtitle">Thank you for dining with 4ever Cafe. Your order has been placed.</p>
+          <div id="successDetailsBox" class="success-details"></div>
+          <div class="action-row flex">
+            <button type="button" class="btn btn-primary" onclick="triggerReceiptPrint()">
+              <i class="fa-solid fa-print"></i> Print Official Receipt
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetOrderAndGoHome()">
+              Back to Home
+            </button>
+          </div>
+
+          <div style="margin-top: 24px; text-align: left;">
+            <h3>Saved Order History</h3>
+            <div id="orderHistoryList" style="margin-top: 10px; max-height: 220px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ABOUT -->
+      <section id="pageAbout" class="page-section">
+        <div class="about-card">
+          <h2>About 4ever Cafe</h2>
+          <p class="lead" style="margin: 10px 0;">Serving love, warmth, and hand-brewed coffees since day one.</p>
+          <p style="color: var(--text-muted); line-height: 1.6;">4ever Cafe is located on AV Road, Anand. We serve organic teas, freshly roasted coffee, snacks, pizzas, pastas, and desserts.</p>
+          <div class="stats-grid grid">
+            <div class="stat-box"><h3>25+</h3><p>Menu Varieties</p></div>
+            <div class="stat-box"><h3>100%</h3><p>Fresh Ingredients</p></div>
+            <div class="stat-box"><h3>4.9 ★</h3><p>Customer Rating</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. LOCATION & SOCIAL -->
+      <section id="pageContact" class="page-section">
+        <div class="contact-layout grid">
+          <div class="contact-info-card">
+            <h2>Location & Info</h2>
+            <div class="info-item flex">
+              <i class="fa-solid fa-location-dot icon-gold"></i>
+              <div><strong>Address</strong><p>AV Road, Anand, Gujarat - 388001</p></div>
+            </div>
+            <div class="info-item flex">
+              <i class="fa-solid fa-phone icon-gold"></i>
+              <div><strong>Contact Number</strong><p>+91 9773410665</p></div>
+            </div>
+            <div class="info-item flex">
+              <i class="fa-solid fa-clock icon-gold"></i>
+              <div><strong>Opening Hours</strong><p>Mon - Sun: 8:00 AM - 11:00 PM</p></div>
+            </div>
+            <div class="social-links-box">
+              <h3>Follow 4ever Cafe</h3>
+              <div class="social-icons flex">
+                <a href="https://instagram.com" target="_blank" rel="noopener" class="social-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://facebook.com" target="_blank" rel="noopener" class="social-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="https://twitter.com" target="_blank" rel="noopener" class="social-btn" title="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+              </div>
+            </div>
+          </div>
+          <div class="map-card">
+            <iframe
+              src="https://maps.google.com/maps?q=AV%20Road,%20Anand,%20Gujarat&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              width="100%" height="350" style="border:0; border-radius: 12px;" allowfullscreen="" loading="lazy">
+            </iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer flex">
+      <p>&copy; 2026 4ever Cafe | Location: AV Road, Anand | Call: 9773410665</p>
+      <div class="footer-socials flex">
+        <a href="https://instagram.com" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
+        <a href="https://facebook.com" target="_blank" rel="noopener"><i class="fa-brands fa-facebook"></i></a>
+        <a href="https://twitter.com" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i></a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PRINTABLE RECEIPT -->
+  <div id="printableReceipt" class="printable-receipt hidden">
+    <div class="receipt-header text-center">
+      <h2>4ever Cafe</h2>
+      <p>AV Road, Anand, Gujarat</p>
+      <p>Phone: +91 9773410665</p>
+      <hr>
+      <p><strong>OFFICIAL TAX INVOICE</strong></p>
+    </div>
+    <div class="receipt-meta" style="margin: 12px 0;">
+      <p><strong>Customer Name:</strong> <span id="rCustName">-</span></p>
+      <p><strong>Phone:</strong> <span id="rCustPhone">-</span></p>
+      <p><strong>Table Number:</strong> <span id="rTableNum">-</span></p>
+      <p><strong>Payment Mode:</strong> <span id="rPayMode">-</span></p>
+      <p><strong>Transaction ID:</strong> <span id="rTxnId">-</span></p>
+      <p><strong>Date & Time:</strong> <span id="rDateTime">-</span></p>
+    </div>
+    <table class="receipt-table">
+      <thead>
+        <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+      </thead>
+      <tbody id="receiptItemsBody"></tbody>
+    </table>
+    <div class="receipt-totals">
+      <div class="flex-between"><span>Subtotal:</span><span id="rSubtotal">₹0</span></div>
+      <div class="flex-between"><span>GST (5%):</span><span id="rGst">₹0</span></div>
+      <hr>
+      <div class="flex-between grand-total"><strong>Grand Total:</strong><strong id="rGrandTotal">₹0</strong></div>
+    </div>
+    <div class="receipt-footer text-center" style="margin-top: 16px;">
+      <p>Thank you for visiting 4ever Cafe!</p>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="router.js"></script>
+  <script src="login.js"></script>
+  <script src="search.js"></script>
+  <script src="menu.js"></script>
+  <script src="tables.js"></script>
+  <script src="checkout.js"></script>
+  <script src="receipt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
