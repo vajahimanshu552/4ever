@@ -1,0 +1,6 @@
+# 4ever Cafe is a plain static site (HTML, CSS and vanilla JavaScript) with
+# no package manager or bundler, so there is nothing to compile. Netlify
+# publishes the files in the 4evercafe/ folder as-is.
+[build]
+  command = ""
+  publish = "4evercafe"
